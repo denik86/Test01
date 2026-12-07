@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test di Statistica Descrittiva</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok-bg: #dcfce7;
+      --ok-border: #22c55e;
+      --ko-bg: #fee2e2;
+      --ko-border: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .start-box {
+      text-align: center;
+      padding: 28px 12px;
+    }
+
+    .start-box h1 {
+      margin: 0 0 12px;
+      font-size: 1.6rem;
+    }
+
+    .start-box p {
+      color: var(--muted);
+      margin: 0 0 24px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      background: var(--card);
+      padding: 12px 0 16px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--border);
+      z-index: 10;
+    }
+
+    .topbar h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .timer {
+      font-weight: 700;
+      font-size: 1.15rem;
+      font-variant-numeric: tabular-nums;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      white-space: nowrap;
+    }
+
+    .timer.warning {
+      background: #fef2f2;
+      color: #dc2626;
+      border-color: #fecaca;
+    }
+
+    .q-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 18px;
+      background: #ffffff;
+    }
+
+    .q-title {
+      margin: 0 0 12px;
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .opt:hover {
+      background: #f1f5f9;
+    }
+
+    .opt input[type="radio"] {
+      margin: 0;
+      transform: scale(1.15);
+      accent-color: var(--primary);
+    }
+
+    .opt.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      font-weight: 600;
+    }
+
+    .opt.wrong {
+      background: var(--ko-bg);
+      border-color: var(--ko-border);
+    }
+
+    .btn {
+      display: inline-block;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .btn-secondary {
+      background: #475569;
+      margin-top: 14px;
+    }
+
+    .btn-secondary:hover {
+      background: #334155;
+    }
+
+    .result-box {
+      display: none;
+      text-align: center;
+      border: 2px solid var(--primary);
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 22px;
+    }
+
+    .result-box.visible {
+      display: block;
+    }
+
+    .score {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 8px 0;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section id="start-screen" class="start-box">
+      <h1>Test di Statistica Descrittiva</h1>
+      <p>
+        9 domande a risposta multipla con timer da <strong>10 minuti</strong>.<br />
+        Alla scadenza del tempo il test viene inviato automaticamente.
+      </p>
+      <button type="button" id="start-btn" class="btn">Inizia Test</button>
+    </section>
+
+    <section id="quiz-screen" class="hidden">
+      <div class="topbar">
+        <h2>Test in corso</h2>
+        <div id="timer" class="timer">10:00</div>
+      </div>
+
+      <div id="result-box" class="result-box">
+        <h3 style="margin: 0;">Risultato</h3>
+        <div id="score" class="score"></div>
+        <p id="feedback" style="margin: 0; color: var(--muted);"></p>
+        <button type="button" id="retry-btn" class="btn btn-secondary">Riprova</button>
+      </div>
+
+      <div id="questions-container"></div>
+      <button type="button" id="submit-btn" class="btn btn-full">Consegna il Test</button>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const TOTAL_SECONDS = 600;
+
+      const QUESTIONS = [
+        {
+          q: "1. La temperatura corporea misurata in gradi Celsius è una variabile di tipo:",
+          options: [
+            "Categoriale ordinale",
+            "Categoriale nominale",
+            "Quantitativa su scala a rapporto",
+            "Quantitativa su scala a intervallo",
+            "Nessuna delle precedenti"
+          ],
+          correct: 3
+        },
+        {
+          q: "2. Il corso di laurea frequentato da uno studente è una variabile di tipo:",
+          options: [
+            "Categoriale ordinale",
+            "Categoriale nominale",
+            "Quantitativa su scala a rapporto",
+            "Quantitativa su scala a intervallo",
+            "Nessuna delle precedenti"
+          ],
+          correct: 1
+        },
+        {
+          q: "3. Data la serie di valori [2, 5, 6, 5, 4, 5, 3, 3, 7, 6, 3, 7, 9, 1, 3], qual è la frequenza del numero 3?",
+          options: [
+            "2",
+            "3",
+            "4",
+            "5",
+            "Nessuna delle precedenti"
+          ],
+          correct: 2
+        },
+        {
+          q: "4. Qual è il livello di misura della domanda: 'Preferisce trascorrere le proprie vacanze al mare, in montagna o in collina?'",
+          options: [
+            "Nominale",
+            "Ordinale",
+            "Intervallare",
+            "A rapporto"
+          ],
+          correct: 0
+        },
+        {
+          q: "5. Qual è il livello di misura della domanda: 'Quante volte alla settimana guarda il telegiornale della sera?'",
+          options: [
+            "Nominale",
+            "Ordinale",
+            "Intervallare",
+            "A rapporto"
+          ],
+          correct: 3
+        },
+        {
+          q: "6. Qual è il livello di misura della domanda: 'Indichi la frequenza con cui si reca al cinema: mai, di rado, due o tre volte all'anno, ogni mese, diverse volte al mese.'",
+          options: [
+            "Nominale",
+            "Ordinale",
+            "Intervallare",
+            "A rapporto"
+          ],
+          correct: 1
+        },
+        {
+          q: "7. L'anno frequentato da uno studente è una variabile di tipo:",
+          options: [
+            "Categoriale ordinale",
+            "Categoriale nominale",
+            "Quantitativa su scala a rapporto",
+            "Quantitativa su scala a intervallo",
+            "Nessuna delle precedenti"
+          ],
+          correct: 0
+        },
+        {
+          q: "8. Il grado di piacere misurato su una scala a cinque valori è una variabile:",
+          options: [
+            "Categoriale nominale",
+            "Categoriale ordinale",
+            "Quantitativa scala a rapporto",
+            "Quantitativa scala ad intervalli"
+          ],
+          correct: 1
+        },
+        {
+          q: "9. Il miglior modo per rappresentare graficamente la distribuzione campionaria di una variabile categoriale nominale è:",
+          options: [
+            "Un istogramma",
+            "Un box plot",
+            "Un grafico delle distribuzioni cumulate",
+            "Uno scatter-plot",
+            "Un grafico a barre",
+            "Nessuna delle precedenti"
+          ],
+          correct: 4
+        }
+      ];
+
+      let remaining = TOTAL_SECONDS;
+      let intervalId = null;
+      let submitted = false;
+
+      const startScreen = document.getElementById("start-screen");
+      const quizScreen = document.getElementById("quiz-screen");
+      const startBtn = document.getElementById("start-btn");
+      const submitBtn = document.getElementById("submit-btn");
+      const retryBtn = document.getElementById("retry-btn");
+      const timerEl = document.getElementById("timer");
+      const containerEl = document.getElementById("questions-container");
+      const resultBox = document.getElementById("result-box");
+      const scoreEl = document.getElementById("score");
+      const feedbackEl = document.getElementById("feedback");
+
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+      }
+
+      function renderQuestions() {
+        containerEl.innerHTML = "";
+        QUESTIONS.forEach(function (item, qIdx) {
+          const card = document.createElement("div");
+          card.className = "q-card";
+
+          const title = document.createElement("p");
+          title.className = "q-title";
+          title.textContent = item.q;
+          card.appendChild(title);
+
+          const optsWrap = document.createElement("div");
+          optsWrap.className = "options";
+
+          item.options.forEach(function (optText, oIdx) {
+            const label = document.createElement("label");
+            label.className = "opt";
+            label.id = "opt-" + qIdx + "-" + oIdx;
+
+            const radio = document.createElement("input");
+            radio.type = "radio";
+            radio.name = "q-" + qIdx;
+            radio.value = String(oIdx);
+
+            label.appendChild(radio);
+            label.appendChild(document.createTextNode(optText));
+            optsWrap.appendChild(label);
+          });
+
+          card.appendChild(optsWrap);
+          containerEl.appendChild(card);
+        });
+      }
+
+      function startTimer() {
+        timerEl.textContent = formatTime(remaining);
+        intervalId = setInterval(function () {
+          remaining -= 1;
+          if (remaining < 0) {
+            remaining = 0;
+          }
+          timerEl.textContent = formatTime(remaining);
+          if (remaining <= 60) {
+            timerEl.classList.add("warning");
+          }
+          if (remaining === 0) {
+            clearInterval(intervalId);
+            finishQuiz(true);
+          }
+        }, 1000);
+      }
+
+      function finishQuiz(auto) {
+        if (submitted) return;
+        submitted = true;
+        clearInterval(intervalId);
+
+        let points = 0;
+
+        QUESTIONS.forEach(function (item, qIdx) {
+          const radios = document.querySelectorAll('input[name="q-' + qIdx + '"]');
+          const checked = document.querySelector('input[name="q-' + qIdx + '"]:checked');
+
+          radios.forEach(function (r) {
+            r.disabled = true;
+          });
+
+          const rightOpt = document.getElementById("opt-" + qIdx + "-" + item.correct);
+          if (rightOpt) {
+            rightOpt.classList.add("correct");
+          }
+
+          if (checked) {
+            const chosen = parseInt(checked.value, 10);
+            if (chosen === item.correct) {
+              points += 1;
+            } else {
+              const wrongOpt = document.getElementById("opt-" + qIdx + "-" + chosen);
+              if (wrongOpt) {
+                wrongOpt.classList.add("wrong");
+              }
+            }
+          }
+        });
+
+        const pct = Math.round((points / QUESTIONS.length) * 100);
+        scoreEl.textContent = points + " / " + QUESTIONS.length + " (" + pct + "%)";
+        feedbackEl.textContent = auto
+          ? "Tempo scaduto: consegna automatica. Le risposte corrette sono evidenziate in verde."
+          : "Test completato. Le risposte corrette sono evidenziate in verde, gli errori in rosso.";
+
+        resultBox.classList.add("visible");
+        submitBtn.classList.add("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      startBtn.addEventListener("click", function () {
+        startScreen.classList.add("hidden");
+        quizScreen.classList.remove("hidden");
+        renderQuestions();
+        startTimer();
+      });
+
+      submitBtn.addEventListener("click", function () {
+        finishQuiz(false);
+      });
+
+      retryBtn.addEventListener("click", function () {
+        window.location.reload();
+      });
+    })();
+  </script>
+</body>
+</html>
